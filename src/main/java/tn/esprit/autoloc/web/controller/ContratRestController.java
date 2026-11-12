@@ -39,4 +39,8 @@ public class ContratRestController {
     public Contrat update(@PathVariable Long id, @RequestBody Contrat contrat) {
         return contratService.update(id, contrat);
     }
+    @PostMapping("with-paiements")
+    public Contrat addWithPaiements(@RequestBody Contrat c) {
+        return contratService.addwithpaiments(c);
+    }
 }

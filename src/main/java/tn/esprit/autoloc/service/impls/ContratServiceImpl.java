@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service.impls;
 
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Paiement;
 import tn.esprit.autoloc.exceptions.ResourceNotFound;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.service.IContratService;
@@ -57,5 +58,22 @@ public class ContratServiceImpl implements IContratService {
         if (contrat.getMontantTotal() != null && contrat.getMontantTotal().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Le montant total ne peut pas être négatif");
         }
+    }
+    @Override
+    public Contrat addwithpaiments(Contrat c) {
+        // 1. Vérification que c'est bien une nouvelle entité
+        if (c.getIdContrat() != null) {
+            throw new IllegalArgumentException("Un nouveau contrat ne doit pas avoir d'identifiant");
+        }
+        verifier(c);
+        // 2. Lier chaque paiement au contrat parent
+        if (c.getPaiements() != null) {
+            for (Paiement paiement : c.getPaiements()) {
+                paiement.setContrat(c);
+            }
+        }
+
+        // 3. Grâce à cascade = CascadeType.ALL, save() sauvegarde le contrat ET tous ses paiements
+        return contratRepository.save(c);
     }
 }

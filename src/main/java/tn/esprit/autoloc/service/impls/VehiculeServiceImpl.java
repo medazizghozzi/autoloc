@@ -1,11 +1,16 @@
 package tn.esprit.autoloc.service.impls;
 
-import tn.esprit.autoloc.domain.Vehicule;
-import tn.esprit.autoloc.exceptions.ResourceNotFound;
-import tn.esprit.autoloc.repository.IVehiculeRepository;
-import tn.esprit.autoloc.service.IVehiculeService;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exceptions.ResourceNotFound;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
+import tn.esprit.autoloc.service.IVehiculeService;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,6 +20,9 @@ import java.util.List;
 public class VehiculeServiceImpl implements IVehiculeService {
 
     private final IVehiculeRepository vehiculeRepository;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
+
 
     @Override
     public Vehicule create(Vehicule vehicule) {
@@ -56,6 +64,38 @@ public class VehiculeServiceImpl implements IVehiculeService {
         return vehiculeRepository.save(existant);
     }
 
+    @Override
+    public Vehicule assignAgence(Long idVehicule, Long idAgence) {
+        Vehicule vehicule = findById(idVehicule);
+        Agence agence =agenceRepository.findById(idAgence).orElseThrow(() -> new ResourceNotFound("Agence", idAgence));
+        vehicule.setAgence(agence);
+        return vehiculeRepository.save(vehicule);
+    }
+    @Override
+    public Vehicule assignEquipement(Long idVehicule,Long idEquipement){
+        Vehicule vehicule = findById(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement).orElseThrow(() ->new ResourceNotFound("Equipement",idEquipement));
+        vehicule.getEquipements().add(equipement);
+        return vehiculeRepository.save(vehicule);
+    }
+    @Override
+    public void unassignEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = findById(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement).orElseThrow(() ->new ResourceNotFound("Equipement",idEquipement));
+        vehicule.getEquipements().remove(equipement);
+        vehiculeRepository.save(vehicule);
+    }
+    @Override
+    public Vehicule addandassignAgence(Vehicule vehicule, Long idAgence) {
+        // 1. Ensure it's a new entity and valid
+        if (vehicule.getIdVehicule() != null) {
+            throw new IllegalArgumentException("Un nouveau véhicule ne doit pas avoir d'identifiant");
+        }
+        verifier(vehicule);
+        Agence agence = agenceRepository.findById(idAgence).orElseThrow(() -> new ResourceNotFound("Agence", idAgence));
+        vehicule.setAgence(agence);
+        return vehiculeRepository.save(vehicule);
+    }
     private void verifier(Vehicule vehicule) {
         if (vehicule.getTarifJournalier() != null && vehicule.getTarifJournalier().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Le tarif journalier ne peut pas être négatif");

@@ -32,4 +32,5 @@ public class Agence {
 
     @OneToMany(cascade = CascadeType.ALL,mappedBy = "agence",fetch=FetchType.LAZY)
     private List<Vehicule> vehicules = new ArrayList<>();
+
 }

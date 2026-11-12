@@ -29,4 +29,5 @@ public class Equipement {
             inverseJoinColumns = @JoinColumn(name = "equipement_id")
     )
     private Set<Equipement> equipements = new HashSet<>();
+
 }
