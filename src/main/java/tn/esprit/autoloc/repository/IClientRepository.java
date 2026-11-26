@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.repository;
 
+import org.springframework.data.jpa.repository.Query;
 import tn.esprit.autoloc.domain.Client;
 import org.springframework.data.jpa.repository.JpaRepository;
 
