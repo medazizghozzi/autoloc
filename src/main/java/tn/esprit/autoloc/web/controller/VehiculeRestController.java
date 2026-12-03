@@ -1,13 +1,14 @@
 package tn.esprit.autoloc.web.controller;
-import jakarta.transaction.Transactional;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResponseDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResumeDTO;
@@ -18,24 +19,28 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("vehicules")
 @RestController
-
 public class VehiculeRestController {
     private final IVehiculeService vehiculeService;
 
+    // ---------- DTO ----------
+
     @PostMapping
-    public Vehicule add (@RequestBody Vehicule vehicule){
-        return vehiculeService.create(vehicule);
+    public ResponseEntity<VehiculeResponseDTO> create(@Valid @RequestBody VehiculeRequestDTO dto) {
+        VehiculeResponseDTO created = vehiculeService.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @GetMapping("{id}")
-    public Vehicule getVehicule (@PathVariable Long id){
+    @GetMapping("/{id}")
+    public VehiculeResponseDTO findById(@PathVariable Long id) {
         return vehiculeService.findById(id);
     }
 
     @GetMapping
-    public List<Vehicule> getVehicule (){
+    public List<VehiculeResumeDTO> findAll() {
         return vehiculeService.findAll();
     }
+
+    // ---------- Endpoints des ateliers précédents ----------
 
     @DeleteMapping("{id}")
     public void delete (@PathVariable Long id){
@@ -46,6 +51,7 @@ public class VehiculeRestController {
     public Vehicule update (@PathVariable Long id, @RequestBody Vehicule vehicule){
         return vehiculeService.update(id, vehicule);
     }
+
     @PutMapping("{idVehicule}/agence/{idAgence}")
     public Vehicule assignAgence (@PathVariable Long idVehicule, @PathVariable Long idAgence){
         return vehiculeService.assignAgence(idVehicule, idAgence);
@@ -60,21 +66,13 @@ public class VehiculeRestController {
     public void unassignEquipement (@PathVariable Long idVehicule, @PathVariable Long idEquipement){
         vehiculeService.unassignEquipement(idVehicule, idEquipement);
     }
-    @Transactional
+
     @PostMapping("agence/{idAgence}")
     public Vehicule addAndAssignAgence(@RequestBody Vehicule vehicule, @PathVariable Long idAgence) {
         return vehiculeService.addandassignAgence(vehicule, idAgence);
     }
-    @GetMapping("/{id}")
-    public VehiculeResponseDTO findById(@PathVariable Long id) {
-        return vehiculeService.findById(id);
-    }
 
-    @PostMapping
-    public ResponseEntity<VehiculeResponseDTO> create(@Valid @RequestBody VehiculeRequestDTO dto) {
-        VehiculeResponseDTO created = vehiculeService.create(dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
-    }
+    // ---------- Recherches Keywords ----------
 
     @GetMapping("/recherche/marque/{marque}")
     public List<VehiculeResumeDTO> findByMarque(@PathVariable String marque) {
@@ -130,5 +128,3 @@ public class VehiculeRestController {
         return vehiculeService.findSansAgence();
     }
 }
-
-

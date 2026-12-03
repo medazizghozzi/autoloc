@@ -1,7 +1,10 @@
 package tn.esprit.autoloc.web.dto;
 
-pimport jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 
 import java.math.BigDecimal;

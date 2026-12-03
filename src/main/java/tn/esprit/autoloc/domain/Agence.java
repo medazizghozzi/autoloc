@@ -33,4 +33,15 @@ public class Agence {
     @OneToMany(cascade = CascadeType.ALL,mappedBy = "agence",fetch=FetchType.LAZY)
     private List<Vehicule> vehicules = new ArrayList<>();
 
+    // Méthodes de synchronisation de l'association bidirectionnelle Agence <-> Vehicule
+    public void ajouterVehicule(Vehicule vehicule) {
+        vehicules.add(vehicule);
+        vehicule.setAgence(this);
+    }
+
+    public void retirerVehicule(Vehicule vehicule) {
+        vehicules.remove(vehicule);
+        vehicule.setAgence(null);
+    }
+
 }

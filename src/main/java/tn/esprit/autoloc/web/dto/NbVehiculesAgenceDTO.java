@@ -1,3 +1,3 @@
 package tn.esprit.autoloc.web.dto;
 
-public class NbVehiculesAgenceDTO (String agenceNom, Long nbVehicules)
+public record NbVehiculesAgenceDTO(String agenceNom, Long nbVehicules) { }
