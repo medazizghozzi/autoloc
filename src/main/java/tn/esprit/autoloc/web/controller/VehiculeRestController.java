@@ -2,6 +2,7 @@ package tn.esprit.autoloc.web.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,11 +10,13 @@ import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.NbVehiculesAgenceDTO;
 import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResponseDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResumeDTO;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -72,7 +75,7 @@ public class VehiculeRestController {
         return vehiculeService.addandassignAgence(vehicule, idAgence);
     }
 
-    // ---------- Recherches Keywords ----------
+    // ---------- Recherches Keywords (K1 à K10) ----------
 
     @GetMapping("/recherche/marque/{marque}")
     public List<VehiculeResumeDTO> findByMarque(@PathVariable String marque) {
@@ -126,5 +129,44 @@ public class VehiculeRestController {
     @GetMapping("/recherche/sans-agence")
     public List<VehiculeResumeDTO> findSansAgence() {
         return vehiculeService.findSansAgence();
+    }
+
+    // ---------- Recherches avec jointures (J1 à J6 et J8) ----------
+
+    @GetMapping("/ville/{ville}")
+    public List<VehiculeResumeDTO> findByVilleAgence(@PathVariable String ville) {
+        return vehiculeService.findByVilleAgence(ville);
+    }
+
+    @GetMapping("/equipement/{libelle}")
+    public List<VehiculeResumeDTO> findByEquipement(@PathVariable String libelle) {
+        return vehiculeService.findByEquipement(libelle);
+    }
+
+    @GetMapping("/equipements-min/{n}")
+    public List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(@PathVariable long n) {
+        return vehiculeService.findAvecAuMoinsNEquipements(n);
+    }
+
+    @GetMapping("/client/{clientId}")
+    public List<VehiculeResumeDTO> findReservesParClient(@PathVariable Long clientId) {
+        return vehiculeService.findReservesParClient(clientId);
+    }
+
+    @GetMapping("/jamais-reserves")
+    public List<VehiculeResumeDTO> findJamaisReserves() {
+        return vehiculeService.findJamaisReserves();
+    }
+
+    // Format de la date : yyyy-MM-dd (ex. /api/vehicules/maintenance/2026-12-03)
+    @GetMapping("/maintenance/{date}")
+    public List<VehiculeResumeDTO> findEnMaintenanceLe(
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return vehiculeService.findEnMaintenanceLe(date);
+    }
+
+    @GetMapping("/stats/par-agence")
+    public List<NbVehiculesAgenceDTO> compterParAgence() {
+        return vehiculeService.compterParAgence();
     }
 }

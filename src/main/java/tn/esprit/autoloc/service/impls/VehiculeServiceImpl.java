@@ -10,12 +10,14 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.NbVehiculesAgenceDTO;
 import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResponseDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResumeDTO;
 import tn.esprit.autoloc.web.mapper.VehiculeMapper;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -32,8 +34,10 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Override
     @Transactional(readOnly = true)
     public VehiculeResponseDTO findById(Long id) {
-        // La conversion toDto se fait ici, dans la transaction (agence et équipements sont LAZY)
-        return vehiculeMapper.toDto(getEntity(id));
+        // J7 : véhicule + agence + équipements en une seule requête
+        Vehicule vehicule = vehiculeRepository.findByIdAvecEquipements(id)
+                .orElseThrow(() -> new ResourceNotFound("Vehicule", id));
+        return vehiculeMapper.toDto(vehicule);
     }
 
     @Override
@@ -184,6 +188,50 @@ public class VehiculeServiceImpl implements IVehiculeService {
     @Transactional(readOnly = true)
     public List<VehiculeResumeDTO> findSansAgence() {
         return vehiculeMapper.toResumeDtoList(vehiculeRepository.findByAgenceIsNull());
+    }
+
+    // ---------- Méthodes avec jointures (J1 à J8) ----------
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByVilleAgence(String ville) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findByVilleAgence(ville));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findByEquipement(String libelle) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findByEquipement(libelle));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(long n) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findAvecAuMoinsNEquipements(n));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findReservesParClient(Long clientId) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findReservesParClient(clientId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findJamaisReserves() {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findJamaisReserves());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResumeDTO> findEnMaintenanceLe(LocalDate date) {
+        return vehiculeMapper.toResumeDtoList(vehiculeRepository.findEnMaintenanceLe(date));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<NbVehiculesAgenceDTO> compterParAgence() {
+        return vehiculeRepository.compterParAgence();
     }
 
     // ---------- Utilitaires privés ----------

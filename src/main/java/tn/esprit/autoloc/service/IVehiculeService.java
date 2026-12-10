@@ -3,11 +3,13 @@ package tn.esprit.autoloc.service;
 import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.web.dto.NbVehiculesAgenceDTO;
 import tn.esprit.autoloc.web.dto.VehiculeRequestDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResponseDTO;
 import tn.esprit.autoloc.web.dto.VehiculeResumeDTO;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface IVehiculeService {
@@ -32,4 +34,13 @@ public interface IVehiculeService {
     List<VehiculeResumeDTO> findTop3MoinsChers();
     List<VehiculeResumeDTO> findByAgenceId(Long agenceId);
     List<VehiculeResumeDTO> findSansAgence();
+
+    // Méthodes avec jointures (J1 à J6 et J8 ; J7 est utilisée dans findById)
+    List<VehiculeResumeDTO> findByVilleAgence(String ville);
+    List<VehiculeResumeDTO> findByEquipement(String libelle);
+    List<VehiculeResumeDTO> findAvecAuMoinsNEquipements(long n);
+    List<VehiculeResumeDTO> findReservesParClient(Long clientId);
+    List<VehiculeResumeDTO> findJamaisReserves();
+    List<VehiculeResumeDTO> findEnMaintenanceLe(LocalDate date);
+    List<NbVehiculesAgenceDTO> compterParAgence();
 }
